@@ -32,5 +32,8 @@ backend/data/*.db-*
 # 本地临时目录（截图、构建缓存等）
 .tmp/
 
+# AI / 助手工具生成的本地记忆目录（非项目代码）
+.workbuddy/
+
 # 微信小程序（开发者本机私有配置，按需保留；含敏感信息时请取消下面一行注释）
 # miniprogram/project.private.config.json
