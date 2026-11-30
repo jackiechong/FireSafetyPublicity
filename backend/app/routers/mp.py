@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_person_token, resolve_mp_admin
-from app.models import AdminWxBinding, AppSetting, Brigade, District, JobTitleOption, KnowledgeArticle, KnowledgeCategoryOption, Organization, OrgType, OrgTypeOption, Person, TrainingAttendance, TrainingSession, TrainingTopicOption
+from app.models import AdminWxBinding, AppSetting, Brigade, District, JobTitleOption, KnowledgeArticle, KnowledgeCategoryOption, Organization, OrgTypeOption, Person, TrainingAttendance, TrainingSession, TrainingTopicOption
 from app.schemas import (
     DistrictOut,
     MpActiveTrainingItem,
@@ -15,7 +15,6 @@ from app.schemas import (
     MpCheckinOut,
     MpLoginIn,
     MpLoginOut,
-    MpOrganizationCreateIn,
     MpOrgListItem,
     MpPersonOut,
     MpProfileIn,
@@ -257,60 +256,15 @@ def mp_organizations(
     ]
 
 
-# 小程序自助创建单位时，按所在区县选择默认承接大队
-_DISTRICT_DEFAULT_BRIGADE_CODE: dict[str, str] = {
-    "连山区": "LS",
-    "龙港区": "LG",
-    "南票区": "NP",
-    "绥中县": "SZ",
-    "建昌县": "JC",
-    "兴城市": "XC",
-    "杨家杖子经济开发区": "YJZ",
-    "经济开发区": "JJKFQ",
-    "高新技术开发区": "GX",
-}
-
-
 @router.post("/organizations", response_model=MpOrgListItem)
 def mp_create_organization(
-    body: MpOrganizationCreateIn,
     _: Annotated[Person, Depends(get_current_person_token)],
-    db: Session = Depends(get_db),
 ):
-    """小程序绑定页选「其他单位」时使用：自动按区县挂到默认大队下。"""
-    district = db.get(District, body.district_id)
-    if not district:
-        raise HTTPException(400, "区县不存在")
-    name = body.name.strip()
-    dup = (
-        db.query(Organization)
-        .filter(Organization.district_id == district.id, Organization.name == name)
-        .first()
-    )
-    if dup:
-        return MpOrgListItem(id=dup.id, name=dup.name, org_type=str(dup.org_type), district_id=dup.district_id, district_name=district.name)
-    org_type = body.org_type or OrgType.other_department.value
-    if not db.query(OrgTypeOption).filter(OrgTypeOption.code == org_type, OrgTypeOption.is_active.is_(True)).first():
-        org_type = OrgType.other_department.value
+    """已停用：单位档案统一由管理员维护（小程序「添加单位」或网站后台）。
 
-    code = _DISTRICT_DEFAULT_BRIGADE_CODE.get(district.name)
-    brigade = (
-        db.query(Brigade).filter(Brigade.code == code).first() if code else None
-    ) or db.query(Brigade).order_by(Brigade.id).first()
-    if not brigade:
-        raise HTTPException(500, "系统未配置消防大队")
-
-    org = Organization(
-        name=name,
-        org_type=org_type,
-        brigade_id=brigade.id,
-        district_id=district.id,
-        remark="MP_SELF_REGISTER",
-    )
-    db.add(org)
-    db.commit()
-    db.refresh(org)
-    return MpOrgListItem(id=org.id, name=org.name, org_type=str(org.org_type), district_id=org.district_id, district_name=district.name)
+    保留路由只是为了让未升级的旧客户端拿到明确提示，而不是 404/405。
+    """
+    raise HTTPException(403, "单位由管理员统一添加，请联系本单位管理员")
 
 
 @router.post("/profile", response_model=MpPersonOut)

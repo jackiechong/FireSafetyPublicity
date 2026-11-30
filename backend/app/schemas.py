@@ -355,7 +355,7 @@ class MpProfileIn(BaseModel):
 
 
 class MpOrganizationCreateIn(BaseModel):
-    """小程序绑定页选「其他单位」时自助新增单位。"""
+    """小程序管理员「添加单位」入参；单位档案只允许管理员新增。"""
     district_id: int = Field(..., ge=1)
     name: str = Field(..., min_length=2, max_length=256)
     org_type: str = Field(default=OrgType.other_department.value, min_length=1, max_length=64)

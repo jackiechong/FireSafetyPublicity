@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import brigade_filter_brigade_id, get_current_mp_admin, get_current_person_token
-from app.models import AdminRole, AdminUser, AdminWxBindCode, AdminWxBinding, Brigade, District, Organization, Person
+from app.models import AdminRole, AdminUser, AdminWxBindCode, AdminWxBinding, Brigade, District, Organization, OrgType, OrgTypeOption, Person
 from app.models import TrainingAttendance, TrainingSession
 from app.routers.admin import _attendance_org_id, _build_quick_training_out, _org_type_name, create_training_quick
 from app.routers.admin import _ensure_training_access
@@ -17,6 +17,7 @@ from app.routers.admin import stats_by_district, stats_orgs_by_district, stats_p
 from app.schemas import (
     DistrictOut,
     MpAdminMeOut,
+    MpOrganizationCreateIn,
     MpOrgListItem,
     MpWxBindIn,
     MpWxBindOut,
@@ -30,6 +31,7 @@ from app.schemas import (
     TrainingSessionPatch,
     TrainingSessionOut,
 )
+from app.seed import DISTRICT_DEFAULT_BRIGADE
 from app.training_activity import deactivate_expired_sessions, now_local
 
 router = APIRouter(prefix="/api/mp/admin", tags=["mp-admin"])
@@ -133,6 +135,42 @@ def mp_admin_districts(
     db: Session = Depends(get_db),
 ):
     return db.query(District).order_by(District.id).all()
+
+
+def _brigade_for_org_district(admin: AdminUser, db: Session, district: District) -> Brigade:
+    """新增单位归属的大队：大队管理员固定本大队，支队管理员按区县默认承接大队。"""
+    own_brigade_id = brigade_filter_brigade_id(admin)
+    expected_code = DISTRICT_DEFAULT_BRIGADE.get(district.name)
+    if own_brigade_id is not None:
+        own = db.get(Brigade, own_brigade_id)
+        if not own:
+            raise HTTPException(403, "管理员所属大队无效")
+        if expected_code and expected_code != own.code:
+            raise HTTPException(403, "只能在本大队辖区添加单位")
+        return own
+    brigade = db.query(Brigade).filter(Brigade.code == expected_code).first() if expected_code else None
+    if not brigade:
+        brigade = db.query(Brigade).order_by(Brigade.id).first()
+    if not brigade:
+        raise HTTPException(500, "系统未配置消防大队")
+    return brigade
+
+
+@router.get("/organization-districts", response_model=List[DistrictOut])
+def mp_admin_organization_districts(
+    admin: Annotated[AdminUser, Depends(get_current_mp_admin)],
+    db: Session = Depends(get_db),
+):
+    """「添加单位」可选的区县：大队管理员只看到本大队辖区。"""
+    districts = db.query(District).order_by(District.id).all()
+    own_brigade_id = brigade_filter_brigade_id(admin)
+    if own_brigade_id is None:
+        return districts
+    own = db.get(Brigade, own_brigade_id)
+    if not own:
+        return []
+    scoped = [d for d in districts if DISTRICT_DEFAULT_BRIGADE.get(d.name) == own.code]
+    return scoped
 
 
 @router.get("/stats/by-district", response_model=List[StatsDistrictItem])
@@ -373,6 +411,48 @@ def mp_admin_organizations(
         )
         for o in rows
     ]
+
+
+@router.post("/organizations", response_model=MpOrgListItem)
+def mp_admin_create_organization(
+    body: MpOrganizationCreateIn,
+    admin: Annotated[AdminUser, Depends(get_current_mp_admin)],
+    db: Session = Depends(get_db),
+):
+    """小程序「添加单位」：管理员在本大队辖区内新增单位档案，同名单位不可重复添加。"""
+    district = db.get(District, body.district_id)
+    if not district:
+        raise HTTPException(400, "区县不存在")
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(400, "单位名称不能为空")
+    org_type = body.org_type or OrgType.other_department.value
+    if not db.query(OrgTypeOption).filter(OrgTypeOption.code == org_type, OrgTypeOption.is_active.is_(True)).first():
+        raise HTTPException(400, "单位类型不存在或已停用")
+    dup = (
+        db.query(Organization)
+        .filter(Organization.district_id == district.id, Organization.name == name)
+        .first()
+    )
+    if dup:
+        raise HTTPException(409, f"该区县已有同名单位「{dup.name}」")
+    brigade = _brigade_for_org_district(admin, db, district)
+    org = Organization(
+        name=name,
+        org_type=org_type,
+        brigade_id=brigade.id,
+        district_id=district.id,
+    )
+    db.add(org)
+    db.commit()
+    db.refresh(org)
+    return MpOrgListItem(
+        id=org.id,
+        name=org.name,
+        org_type=str(org.org_type),
+        district_id=org.district_id,
+        district_name=district.name,
+    )
 
 
 @router.get("/trainings", response_model=List[TrainingSessionOut])
