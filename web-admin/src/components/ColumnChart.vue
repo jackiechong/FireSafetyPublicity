@@ -33,7 +33,7 @@
         font-weight="600"
         fill="#155583"
         font-family="var(--font-num)"
-      >{{ values[i] }}</text>
+      >{{ barLabel(i) }}</text>
       <text :x="bar.x + bar.w / 2" :y="H - 8" text-anchor="middle" font-size="11" fill="#5a6e82">{{ labels[i] }}</text>
     </g>
 
@@ -42,7 +42,8 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { TWEEN_DURATION, interpolateValues } from "../utils/tween";
 
 const props = defineProps({
   values: { type: Array, default: () => [] },
@@ -57,14 +58,57 @@ const pad = { t: 18, r: 12, b: 28, l: 40 };
 const ih = H - pad.t - pad.b;
 const uid = `c${Math.random().toString(36).slice(2, 8)}`;
 
+function toNumbers(list) {
+  return (Array.isArray(list) ? list : []).map((v) => Number(v) || 0);
+}
+
+// 界面用中间值渲染：切换年/月时柱子和峰值数字逐帧补间，而不是瞬间跳变
+const displayValues = ref(toNumbers(props.values));
+let frameId = 0;
+let from = [...displayValues.value];
+let to = [...displayValues.value];
+let startTs = 0;
+
+function step(ts) {
+  if (!startTs) startTs = ts;
+  const progress = Math.min(1, (ts - startTs) / TWEEN_DURATION);
+  displayValues.value = interpolateValues(from, to, progress);
+  if (progress < 1) {
+    frameId = requestAnimationFrame(step);
+    return;
+  }
+  frameId = 0;
+  displayValues.value = [...to];
+}
+
+function tweenTo(next) {
+  from = [...displayValues.value];
+  to = toNumbers(next);
+  startTs = 0;
+  if (frameId) cancelAnimationFrame(frameId);
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    displayValues.value = [...to];
+    frameId = 0;
+    return;
+  }
+  frameId = requestAnimationFrame(step);
+}
+
+watch(() => props.values, (next) => tweenTo(next), { deep: true });
+
+onBeforeUnmount(() => {
+  if (frameId) cancelAnimationFrame(frameId);
+});
+
 const maxValue = computed(() => {
-  const m = Math.max(...props.values, 1);
+  const m = Math.max(...toNumbers(props.values), 1);
   return Math.max(10, Math.ceil(m / 10) * 10);
 });
 
 const peakIndex = computed(() => {
-  if (!props.values.length) return -1;
-  return props.values.indexOf(Math.max(...props.values));
+  const list = toNumbers(props.values);
+  if (!list.length) return -1;
+  return list.indexOf(Math.max(...list));
 });
 
 const gridRows = computed(() =>
@@ -75,17 +119,22 @@ const gridRows = computed(() =>
 );
 
 const bars = computed(() => {
-  const n = props.values.length || 1;
-  const step = (W - pad.l - pad.r) / n;
-  const bw = Math.min(28, step * 0.46);
-  return props.values.map((v, i) => {
+  const values = displayValues.value;
+  const n = values.length || 1;
+  const gap = (W - pad.l - pad.r) / n;
+  const bw = Math.min(28, gap * 0.46);
+  return values.map((v, i) => {
     const h = (v / maxValue.value) * ih;
     return {
-      x: pad.l + step * i + (step - bw) / 2,
+      x: pad.l + gap * i + (gap - bw) / 2,
       y: pad.t + ih - h,
       w: bw,
       h: Math.max(h, 1),
     };
   });
 });
+
+function barLabel(i) {
+  return Math.round(displayValues.value[i] ?? 0);
+}
 </script>
