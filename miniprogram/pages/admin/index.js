@@ -28,6 +28,8 @@ function resolveQrUrl(payload) {
 Page({
   data: {
     adminInfo: null,
+    adminInitial: "校",
+    stats: { active: 0, today: 0, total: 0 },
     districtList: [],
     districtNames: [],
     districtIndex: 0,
@@ -61,7 +63,10 @@ Page({
   async init() {
     try {
       const adminInfo = await request({ url: "/api/mp/admin/me" });
-      this.setData({ adminInfo });
+      this.setData({
+        adminInfo,
+        adminInitial: String(adminInfo.admin_username || "管").slice(0, 1),
+      });
       const app = getApp();
       app.globalData.isAdmin = true;
     } catch (e) {
@@ -133,7 +138,16 @@ Page({
       ...t,
       start_at: (t.start_at || "").replace("T", " ").slice(0, 16),
     }));
-    this.setData({ trainings });
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    this.setData({
+      trainings,
+      stats: {
+        active: trainings.filter((t) => !!t.is_active).length,
+        today: trainings.filter((t) => String(t.start_at || "").slice(0, 10) === todayKey).length,
+        total: trainings.length,
+      },
+    });
   },
 
   onDistrictChange(e) {

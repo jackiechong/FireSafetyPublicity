@@ -1,14 +1,30 @@
-<view class="page">
-  <view wx:if="{{loading}}" class="state">正在加载培训记录…</view>
+<view class="app-page">
+  <view class="head">
+    <view class="t-kicker">我的学习</view>
+    <view class="t-page head-title">培训记录</view>
+    <view wx:if="{{!loading && list.length}}" class="head-meta">共 {{list.length}} 场 · 累计 {{totalMinutes}} 分钟</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state">正在加载培训记录...</view>
 
   <block wx:elif="{{list.length}}">
-    <view wx:for="{{list}}" wx:key="session_id" class="card training-card">
-      <view class="training-title">{{item.title}}</view>
-      <view class="training-meta">{{item.organization_name}} · {{item.district_name}}</view>
-      <view class="training-meta">{{item.start_at}} · {{item.duration_minutes}} 分钟</view>
-      <view wx:if="{{item.location}}" class="training-meta">地点：{{item.location}}</view>
+    <view class="list">
+      <view wx:for="{{list}}" wx:key="session_id" class="item">
+        <view class="item-top">
+          <view class="tag tag-green">已参加</view>
+          <view class="duration">{{item.duration_minutes}} 分钟</view>
+        </view>
+        <view class="item-title">{{item.title}}</view>
+        <view class="item-meta">{{item.start_at}}</view>
+        <view class="item-meta">{{item.organization_name}} · {{item.district_name}}</view>
+        <view wx:if="{{item.location}}" class="item-place">{{item.location}}</view>
+      </view>
     </view>
   </block>
 
-  <view wx:else class="state">暂无培训记录</view>
+  <view wx:else class="empty-state">
+    <view class="empty-mark">记录</view>
+    <view class="empty-title">暂无培训记录</view>
+    <view class="empty-sub">加入培训并完成签到后，记录会显示在这里</view>
+  </view>
 </view>

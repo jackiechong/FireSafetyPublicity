@@ -10,8 +10,8 @@ Page({
     orgList: [],
     orgKeyword: "",
     selectedOrg: null,
-    customOrgTypeOptions: [],
-    customOrgTypeValues: [],
+    orgTypeOptions: [],
+    orgTypeValues: [],
 
     jobTitleOptions: [],
     jobTitleIndex: -1,
@@ -47,8 +47,8 @@ Page({
       ]);
       const typeRows = types && types.length ? types : [{ code: "other_department", name: "其他部门" }];
       this.setData({
-        customOrgTypeOptions: typeRows.map((x) => x.name),
-        customOrgTypeValues: typeRows.map((x) => x.code),
+        orgTypeOptions: typeRows.map((x) => x.name),
+        orgTypeValues: typeRows.map((x) => x.code),
         jobTitleOptions: (titles || []).map((x) => x.name),
       });
     } catch (e) {
@@ -128,8 +128,8 @@ Page({
   },
 
   orgTypeName(value) {
-    const idx = this.data.customOrgTypeValues.indexOf(value);
-    return idx >= 0 ? this.data.customOrgTypeOptions[idx] : "其他部门";
+    const idx = this.data.orgTypeValues.indexOf(value);
+    return idx >= 0 ? this.data.orgTypeOptions[idx] : "其他部门";
   },
 
   onName(e) {
@@ -152,7 +152,6 @@ Page({
       phone,
       districtId,
       selectedOrg,
-      orgKeyword,
       jobTitle,
       privacyAgreed,
     } = this.data;
@@ -164,9 +163,9 @@ Page({
       wx.showToast({ title: "请选择区县", icon: "none" });
       return;
     }
-    const cleanOrgName = String(orgKeyword || "").trim();
-    if (!cleanOrgName) {
-      wx.showToast({ title: "请输入所在单位", icon: "none" });
+    // 单位档案只能由管理员添加，此处必须从检索结果中选中已有单位。
+    if (!selectedOrg || !selectedOrg.id) {
+      wx.showToast({ title: "请从列表中选中所在单位", icon: "none" });
       return;
     }
     const cleanPhone = String(phone || "").trim();
@@ -184,18 +183,6 @@ Page({
     }
     this.setData({ loading: true });
     try {
-      let organization_id = selectedOrg && selectedOrg.name === cleanOrgName ? selectedOrg.id : 0;
-      if (!organization_id) {
-        const created = await request({
-          url: "/api/mp/organizations",
-          method: "POST",
-          data: {
-            district_id: districtId,
-            name: cleanOrgName,
-          },
-        });
-        organization_id = created.id;
-      }
       await request({
         url: "/api/mp/profile",
         method: "POST",
@@ -203,7 +190,7 @@ Page({
           name: name.trim(),
           phone: cleanPhone,
           district_id: districtId,
-          organization_id,
+          organization_id: Number(selectedOrg.id),
           job_title: jobTitle.trim(),
         },
       });

@@ -1,0 +1,159 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28rpx 32rpx 44rpx;
+  background: linear-gradient(158deg, #17253c 0%, #131d2f 48%, #0b111d 100%);
+}
+
+.hero-glow {
+  position: absolute;
+  top: -160rpx;
+  right: -120rpx;
+  width: 440rpx;
+  height: 440rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(217, 59, 43, 0.42) 0%, rgba(217, 59, 43, 0) 68%);
+}
+
+.hero-title {
+  position: relative;
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -0.3rpx;
+}
+
+.hero-sub {
+  position: relative;
+  margin-top: 12rpx;
+  color: #8e9aac;
+  font-size: 21rpx;
+  line-height: 1.6;
+}
+
+.hero-tag {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  margin-top: 20rpx;
+  padding: 8rpx 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 12rpx;
+  color: #a6b2c4;
+  font-size: 19rpx;
+}
+
+/* ---------- 表单 ---------- */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 28rpx 32rpx 60rpx;
+}
+
+.form {
+  padding: 30rpx 28rpx 34rpx;
+}
+
+.form-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.form-hint {
+  color: var(--ink-5);
+  font-size: 20rpx;
+}
+
+.field {
+  margin-top: 26rpx;
+}
+
+.field-label {
+  margin-bottom: 12rpx;
+  color: var(--ink-4);
+  font-size: 21rpx;
+  font-weight: 500;
+}
+
+.req {
+  color: var(--brand);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border-radius: 24rpx;
+  background: #f6f7f9;
+  color: var(--ink);
+  font-size: 26rpx;
+}
+
+.control.picker {
+  justify-content: space-between;
+}
+
+.ph {
+  color: var(--ink-5);
+  font-size: 25rpx;
+}
+
+.chev.down {
+  transform: rotate(135deg);
+  margin-top: -6rpx;
+}
+
+.btn {
+  margin-top: 32rpx;
+}
+
+.btn.busy {
+  opacity: 0.7;
+}
+
+/* ---------- 已录入单位 ---------- */
+.list-head {
+  margin-top: 8rpx;
+}
+
+.list-count {
+  color: var(--ink-4);
+  font-size: 21rpx;
+}
+
+.empty-card {
+  padding: 48rpx;
+  color: var(--ink-5);
+  font-size: 23rpx;
+  text-align: center;
+}
+
+.org-cell {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 28rpx;
+}
+
+.org-cell-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.org-cell-name {
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.org-cell-meta {
+  margin-top: 6rpx;
+  color: var(--ink-4);
+  font-size: 21rpx;
+}

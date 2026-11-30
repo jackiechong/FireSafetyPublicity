@@ -1,18 +1,253 @@
+/**
+ * 全局设计系统
+ * 色板：消防红承担行动与警示，深夜蓝承担沉浸与数据，其余为中性层。
+ * 统一使用 CSS 变量，改色只需改这里。
+ */
 page {
-  background: #f5f7fa;
+  --brand: #d93b2b;
+  --brand-deep: #b32e21;
+  --brand-soft: #fdece9;
+  --brand-line: rgba(217, 59, 43, 0.28);
+
+  --ink: #101a2b;
+  --ink-2: #2b3648;
+  --ink-3: #5c6878;
+  --ink-4: #8b95a4;
+  --ink-5: #a3acb9;
+  --ink-6: #c2c9d3;
+
+  --line: #edeff3;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+
+  --blue: #2c6bd4;
+  --blue-soft: #edf3fd;
+  --amber: #e39a2b;
+  --amber-soft: #fdf3e3;
+  --green: #1e8f63;
+  --green-soft: #e7f5ef;
+
+  --shadow-card: 0 8rpx 24rpx rgba(15, 27, 45, 0.05);
+  --shadow-float: 0 16rpx 40rpx rgba(15, 27, 45, 0.1);
+  --shadow-brand: 0 12rpx 28rpx rgba(217, 59, 43, 0.28);
+
+  background: #f5f6f8;
+  color: #2b3648;
   font-size: 28rpx;
-  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+input,
+textarea,
+scroll-view,
+button {
+  box-sizing: border-box;
+}
+
+/* ---------- 版式 ---------- */
+.t-page {
+  color: var(--ink);
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.4rpx;
+}
+
+.t-sec {
+  color: var(--ink);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.t-card {
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.t-body {
+  color: var(--ink-2);
+  font-size: 26rpx;
+  line-height: 1.75;
+}
+
+.t-meta {
+  color: var(--ink-4);
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+.t-kicker {
+  color: var(--brand);
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+/* ---------- 容器 ---------- */
+.app-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.page-pad {
+  padding: 24rpx 32rpx 48rpx;
 }
 
 .card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 32rpx;
-  margin: 24rpx;
-  box-shadow: 0 4rpx 24rpx rgba(26, 35, 126, 0.08);
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 36rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.sec-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.sec-more {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  color: var(--ink-4);
+  font-size: 22rpx;
+}
+
+.divider {
+  height: 1rpx;
+  background: var(--line);
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  border-radius: 46rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .btn-primary {
-  background: #3949ab !important;
+  background: var(--brand) !important;
   color: #fff !important;
+  box-shadow: var(--shadow-brand);
+  border: 0;
+}
+
+.btn-primary::after {
+  border: 0;
+}
+
+.btn-ghost {
+  background: var(--card) !important;
+  border: 1rpx solid var(--line) !important;
+  color: var(--ink-2) !important;
+}
+
+.btn-ghost::after {
+  border: 0;
+}
+
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 28rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+button {
+  margin: 0;
+}
+
+button::after {
+  border: 0;
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  font-size: 19rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tag-brand {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.tag-green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.tag-amber {
+  background: var(--amber-soft);
+  color: #b77a1b;
+}
+
+.tag-gray {
+  background: #f2f4f7;
+  color: var(--ink-4);
+}
+
+/* ---------- 箭头 ---------- */
+.chev {
+  width: 14rpx;
+  height: 14rpx;
+  border-top: 3rpx solid var(--ink-6);
+  border-right: 3rpx solid var(--ink-6);
+  transform: rotate(45deg);
+}
+
+/* ---------- 状态 ---------- */
+.state {
+  padding: 180rpx 48rpx;
+  color: var(--ink-4);
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  padding: 96rpx 48rpx;
+  color: var(--ink-4);
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.global-msg {
+  padding: 200rpx 60rpx;
+  color: var(--ink-4);
+  font-size: 26rpx;
+  text-align: center;
 }

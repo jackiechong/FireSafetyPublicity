@@ -10,13 +10,16 @@
     "pages/privacy/privacy",
     "pages/admin/bind",
     "pages/admin/index",
-    "pages/admin/stats"
+    "pages/admin/stats",
+    "pages/admin/organizations"
   ],
   "window": {
-    "navigationBarTitleText": "葫消培",
-    "navigationBarBackgroundColor": "#1a237e",
+    "navigationBarTitleText": "葫芦岛消防宣传平台",
+    "navigationBarBackgroundColor": "#101A2B",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f7fa"
+    "backgroundColor": "#F5F6F8",
+    "backgroundColorTop": "#101A2B",
+    "backgroundColorBottom": "#F5F6F8"
   },
   "style": "v2",
   "__usePrivacyCheck__": true,

@@ -2,6 +2,7 @@ const { request } = require("../../utils/request");
 
 function normalizeArticle(row = {}) {
   const content = row.content || "请在网页端知识专栏维护栏目内容。";
+  const createdAt = row.created_at || "";
   return {
     id: row.id || 0,
     category: row.category || "",
@@ -10,7 +11,8 @@ function normalizeArticle(row = {}) {
     summary: content.replace(/\s+/g, " ").slice(0, 46),
     image_url: resolveAssetUrl(row.image_url || ""),
     video_url: resolveAssetUrl(row.video_url || ""),
-    created_at: row.created_at || "",
+    created_at: createdAt,
+    date_text: createdAt ? String(createdAt).slice(5, 10) : "",
   };
 }
 
@@ -22,13 +24,24 @@ function resolveAssetUrl(url) {
   return `${apiBase}${url}`;
 }
 
+const FILTERS = [
+  { key: "all", label: "全部" },
+  { key: "article", label: "图文" },
+  { key: "video", label: "视频" },
+];
+
 Page({
   data: {
     code: "",
     name: "栏目内容",
     isVideoCategory: false,
     loading: true,
+    allArticles: [],
     articles: [],
+    filters: FILTERS,
+    filter: "all",
+    hasVideo: false,
+    latestDate: "",
   },
 
   onLoad(options = {}) {
@@ -41,19 +54,41 @@ Page({
 
   async loadArticles(code) {
     if (!code) {
-      this.setData({ loading: false, articles: [] });
+      this.setData({ loading: false, allArticles: [], articles: [] });
       return;
     }
     this.setData({ loading: true });
     try {
       const rows = await request({ url: `/api/mp/knowledge-articles?category=${encodeURIComponent(code)}` });
-      this.setData({ articles: (rows || []).map(normalizeArticle) });
+      const allArticles = (rows || []).map(normalizeArticle);
+      const hasVideo = allArticles.some((item) => !!item.video_url);
+      this.setData({
+        allArticles,
+        hasVideo,
+        latestDate: allArticles.length ? allArticles[0].date_text : "",
+        filter: "all",
+      });
+      this.applyFilter(this.data.filter);
     } catch (e) {
       wx.showToast({ title: e.message || "内容加载失败", icon: "none" });
-      this.setData({ articles: [] });
+      this.setData({ allArticles: [], articles: [] });
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  applyFilter(key) {
+    const all = this.data.allArticles;
+    let articles = all;
+    if (key === "article") articles = all.filter((item) => !item.video_url);
+    if (key === "video") articles = all.filter((item) => !!item.video_url);
+    this.setData({ filter: key, articles });
+  },
+
+  onFilter(e) {
+    const key = e.currentTarget.dataset.key || "all";
+    if (key === this.data.filter) return;
+    this.applyFilter(key);
   },
 
   openArticle(e) {

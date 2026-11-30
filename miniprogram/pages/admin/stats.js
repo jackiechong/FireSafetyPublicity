@@ -1,6 +1,6 @@
 const { request } = require("../../utils/request");
 
-const PIE_COLORS = ["#3949ab", "#00897b", "#f9a825", "#d81b60", "#5e35b1", "#039be5", "#7cb342", "#fb8c00", "#6d4c41"];
+const PIE_COLORS = ["#d93b2b", "#2c6bd4", "#e39a2b", "#1e8f63", "#7a5af8", "#0e9aa7", "#c2410c", "#475569", "#a16207"];
 const CHART = { width: 320, height: 260, cx: 160, cy: 118, outer: 76, inner: 48 };
 
 let pieSegments = [];
@@ -254,7 +254,7 @@ Page({
     const total = rows.reduce((s, r) => s + Number(r.total_minutes || 0), 0);
     pieSegments = [];
     if (!total) {
-      ctx.setFillStyle("#999");
+      ctx.setFillStyle("#8b95a4");
       ctx.setFontSize(14);
       ctx.fillText("暂无时长数据", 116, 124);
       ctx.draw();
@@ -295,11 +295,11 @@ Page({
       ctx.arc(ex, my, 2, 0, Math.PI * 2);
       ctx.setFillStyle(r.color);
       ctx.fill();
-      ctx.setFillStyle("#333");
+      ctx.setFillStyle("#2b3648");
       ctx.setFontSize(10);
       ctx.setTextAlign(right ? "left" : "right");
       ctx.fillText(r.org_type_name, ex + (right ? 5 : -5), my - 2);
-      ctx.setFillStyle("#777");
+      ctx.setFillStyle("#8b95a4");
       ctx.fillText(`${r.percent}%`, ex + (right ? 5 : -5), my + 12);
 
       pieSegments.push({
@@ -309,11 +309,11 @@ Page({
       });
       start = end;
     });
-    ctx.setFillStyle("#1a237e");
+    ctx.setFillStyle("#101a2b");
     ctx.setTextAlign("center");
     ctx.setFontSize(14);
     ctx.fillText("类型占比", CHART.cx, CHART.cy - 6);
-    ctx.setFillStyle("#777");
+    ctx.setFillStyle("#8b95a4");
     ctx.setFontSize(11);
     ctx.fillText(formatHours(total), CHART.cx, CHART.cy + 12);
     ctx.draw();

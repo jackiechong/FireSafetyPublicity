@@ -1,9 +1,29 @@
 const { request } = require("../../utils/request");
 
+function parseStart(value) {
+  const text = String(value || "").replace("T", " ").replace(/-/g, "/");
+  const date = new Date(text);
+  return isNaN(date.getTime()) ? null : date;
+}
+
+function buildStats(list) {
+  const now = new Date();
+  const source = list || [];
+  const minutes = source.reduce((sum, item) => sum + (Number(item.duration_minutes) || 0), 0);
+  const month = source.filter((item) => {
+    const date = parseStart(item.start_at);
+    return date && date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+  }).length;
+  return { sessions: source.length, minutes, month };
+}
+
 Page({
   data: {
     person: {},
+    initial: "",
     list: [],
+    recentList: [],
+    stats: { sessions: 0, minutes: 0, month: 0 },
     knowledgeCategories: [
       { code: "knowledge", name: "消防知识" },
     ],
@@ -30,7 +50,13 @@ Page({
       }));
       const app = getApp();
       app.globalData.isAdmin = !!me.is_admin;
-      this.setData({ person: me, list });
+      this.setData({
+        person: me,
+        initial: String(me.name || "用").slice(0, 1),
+        list,
+        recentList: list.slice(0, 3),
+        stats: buildStats(list),
+      });
       const ok =
         me.name &&
         me.phone &&
@@ -61,11 +87,17 @@ Page({
   goAdminStats() {
     wx.navigateTo({ url: "/pages/admin/stats" });
   },
+  goAdminOrganizations() {
+    wx.navigateTo({ url: "/pages/admin/organizations" });
+  },
   goCheckin() {
     wx.navigateTo({ url: "/pages/checkin/checkin" });
   },
   goMyTrainings() {
     wx.navigateTo({ url: "/pages/trainings/trainings" });
+  },
+  goPrivacy() {
+    wx.navigateTo({ url: "/pages/privacy/privacy" });
   },
   async loadKnowledge(category) {
     try {

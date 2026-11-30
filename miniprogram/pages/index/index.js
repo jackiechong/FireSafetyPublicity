@@ -9,10 +9,10 @@ const FALLBACK_CATEGORIES = [
 
 const PREFERRED_CODES = FALLBACK_CATEGORIES.map((item) => item.code);
 const ICON_MAP = {
-  knowledge: "📖",
-  video: "▶",
-  system: "▣",
-  equipment: "🧯",
+  knowledge: "/assets/icons/q-book.png",
+  video: "/assets/icons/q-play.png",
+  system: "/assets/icons/q-file.png",
+  equipment: "/assets/icons/q-ext.png",
 };
 const COLOR_MAP = {
   knowledge: "blue",
@@ -46,8 +46,19 @@ function resolveAssetUrl(url) {
   return `${apiBase}${url}`;
 }
 
+// 首页使用自定义导航，需要自己让出状态栏高度。
+function readStatusBarHeight() {
+  try {
+    const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+    return (info && info.statusBarHeight) || 20;
+  } catch (e) {
+    return 20;
+  }
+}
+
 Page({
   data: {
+    statusBarHeight: 20,
     loadingAction: "",
     bannerImageUrl: "",
     modules: [],
@@ -59,6 +70,7 @@ Page({
   },
 
   async onLoad() {
+    this.setData({ statusBarHeight: readStatusBarHeight() });
     this.setFallbackContent();
     await this.loadHomeContent();
   },
@@ -154,16 +166,6 @@ Page({
 
   openNotice() {
     this.openCategory(NOTICE_CATEGORY);
-  },
-
-  openOfficialAccount() {
-    if (typeof wx.openOfficialAccount !== "function") {
-      wx.showToast({ title: "当前微信版本不支持", icon: "none" });
-      return;
-    }
-    wx.openOfficialAccount({
-      fail: () => wx.showToast({ title: "请先在小程序后台关联公众号", icon: "none" }),
-    });
   },
 
   openCategory(item) {

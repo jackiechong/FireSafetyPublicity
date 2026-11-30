@@ -1,20 +1,34 @@
-<view class="page">
+<view class="app-page">
   <view wx:if="{{loading}}" class="state">正在加载...</view>
 
-  <view wx:else class="article">
-    <image wx:if="{{article.image_url}}" class="cover" src="{{article.image_url}}" mode="widthFix" />
-    <video
-      wx:if="{{article.video_url}}"
-      class="video"
-      src="{{article.video_url}}"
-      poster="{{article.image_url}}"
-      controls
-      object-fit="contain"
-    ></video>
-    <view class="body">
-      <view class="title">{{article.title}}</view>
+  <block wx:else>
+    <view class="cover {{article.image_url ? '' : 'plain'}}" style="padding-top:{{statusBarHeight}}px">
+      <image wx:if="{{article.image_url}}" class="cover-img" src="{{article.image_url}}" mode="aspectFill" />
+      <view wx:if="{{article.image_url}}" class="cover-veil"></view>
+      <view class="cover-glow"></view>
+      <view class="nav">
+        <view class="nav-back" bindtap="goBack"><view class="back-arrow"></view></view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view wx:if="{{categoryName}}" class="tag tag-brand">{{categoryName}}</view>
+      <view class="t-page title">{{article.title}}</view>
+      <view wx:if="{{metaText}}" class="t-meta meta">{{metaText}}</view>
+
+      <video
+        wx:if="{{article.video_url}}"
+        class="video"
+        src="{{article.video_url}}"
+        poster="{{article.image_url}}"
+        controls
+        object-fit="contain"
+      ></video>
+
       <view wx:if="{{article.content}}" class="content">{{article.content}}</view>
       <view wx:else class="empty">暂无文字内容</view>
+
+      <view class="foot">内容由葫芦岛市消防救援支队提供，转载请注明出处。</view>
     </view>
-  </view>
+  </block>
 </view>

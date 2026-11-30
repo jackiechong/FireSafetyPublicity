@@ -14,8 +14,15 @@ function needsProfileBinding(error) {
   return String(error && error.message ? error.message : "").includes("完成单位");
 }
 
+function todayText() {
+  const d = new Date();
+  const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][d.getDay()];
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${week}`;
+}
+
 Page({
   data: {
+    todayText: "",
     sessionId: 0,
     loading: false,
     result: null,
@@ -24,6 +31,7 @@ Page({
     selectedSessionId: 0,
   },
   async onLoad(options) {
+    this.setData({ todayText: todayText() });
     const sessionId = getSessionId(options);
     this.setData({ sessionId, selectedSessionId: sessionId || 0 });
     await this.ensureLoginAndLoad();

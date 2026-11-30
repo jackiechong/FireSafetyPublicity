@@ -1,60 +1,120 @@
-<view class="page">
-  <view class="card profile">
-    <view class="row"><text class="k">微信</text><text class="ok">已绑定</text></view>
-    <view class="row"><text class="k">姓名</text><text>{{person.name || '-'}}</text></view>
-    <view class="row"><text class="k">手机</text><text>{{person.phone || '-'}}</text></view>
-    <view class="row"><text class="k">区县</text><text>{{person.district_name || '-'}}</text></view>
-    <view class="row"><text class="k">单位</text><text>{{person.organization_name || '-'}}</text></view>
-    <view class="row"><text class="k">职务</text><text>{{person.job_title || '-'}}</text></view>
-  </view>
-
-  <view wx:if="{{person.is_admin}}" class="card stats-module" bindtap="goAdminTraining">
-    <view class="stats-title">培训管理</view>
-    <view class="stats-sub">创建培训、生成二维码并管理现场培训</view>
-  </view>
-
-  <view wx:if="{{person.is_admin}}" class="card stats-module" bindtap="goAdminStats">
-    <view class="stats-title">数据回看</view>
-    <view class="stats-sub">查看区县培训时长与类型占比</view>
-  </view>
-
-  <view class="card stats-module record-entry" bindtap="goMyTrainings">
-    <view>
-      <view class="stats-title">培训记录</view>
-      <view class="stats-sub">查看本人已加入的培训场次</view>
+<view class="app-page me">
+  <view class="hero">
+    <view class="hero-glow"></view>
+    <view class="identity">
+      <view class="avatar">{{initial}}</view>
+      <view class="identity-main">
+        <view class="identity-name">{{person.name || '未登记'}}</view>
+        <view wx:if="{{person.job_title}}" class="identity-tag">{{person.job_title}}</view>
+      </view>
     </view>
-    <text class="entry-arrow">›</text>
+    <view class="identity-org">
+      <text>{{person.organization_name || '暂未登记单位'}}</text>
+      <text wx:if="{{person.district_name}}" class="org-dot"> · {{person.district_name}}</text>
+    </view>
+    <view wx:if="{{person.phone}}" class="identity-phone">{{person.phone}}</view>
   </view>
 
-  <button wx:if="{{!person.is_admin}}" class="join-training-btn" bindtap="goCheckin">加入培训</button>
-
-  <view class="card knowledge">
-    <view class="stats-title">学习专栏</view>
-    <view class="knowledge-tabs">
-      <view
-        wx:for="{{knowledgeCategories}}"
-        wx:key="code"
-        class="knowledge-tab {{activeKnowledge === item.code ? 'active' : ''}}"
-        data-category="{{item.code}}"
-        bindtap="onPickKnowledge"
-      >{{item.name}}</view>
+  <view class="stat-strip">
+    <view class="stat">
+      <view class="stat-v">{{stats.sessions}}</view>
+      <view class="stat-l">参训场次</view>
     </view>
-    <view wx:if="{{knowledgeList.length === 0}}" class="knowledge-empty">暂无内容</view>
-    <view wx:for="{{knowledgeList}}" wx:key="id" class="knowledge-item">
-      <view class="knowledge-title">{{item.title}}</view>
-      <view class="knowledge-content">{{item.content}}</view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="stat-v stat-brand">{{stats.minutes}}</view>
+      <view class="stat-l">累计学时/分</view>
+    </view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="stat-v">{{stats.month}}</view>
+      <view class="stat-l">本月参训</view>
     </view>
   </view>
 
-  <block wx:if="{{list.length === 0}}">
-    <view class="empty">暂无记录（需管理端将您加入培训名单）</view>
-  </block>
-  <block wx:for="{{list}}" wx:key="session_id">
-    <view class="card item">
-      <view class="t">{{item.title}}</view>
-      <view class="meta">{{item.organization_name}} · {{item.district_name}}</view>
-      <view class="meta">{{item.start_at}} · {{item.duration_minutes}} 分钟</view>
+  <view class="body">
+    <view class="card group">
+      <view wx:if="{{person.is_admin}}" class="row" bindtap="goAdminOrganizations">
+        <image class="row-icon" src="/assets/icons/me-building.png" mode="aspectFit" />
+        <view class="row-main">
+          <view class="row-title">添加单位</view>
+          <view class="row-sub">录入参训单位，学员即可检索选择</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+
+      <view class="row" bindtap="goMyTrainings">
+        <image class="row-icon" src="/assets/icons/me-record.png" mode="aspectFit" />
+        <view class="row-main">
+          <view class="row-title">培训记录</view>
+          <view class="row-sub">已加入的培训场次与学时明细</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+
+      <view wx:if="{{person.is_admin}}" class="row" bindtap="goAdminTraining">
+        <image class="row-icon" src="/assets/icons/me-admin.png" mode="aspectFit" />
+        <view class="row-main">
+          <view class="row-title">培训管理</view>
+          <view class="row-sub">创建场次、生成签到码</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+
+      <view wx:if="{{person.is_admin}}" class="row" bindtap="goAdminStats">
+        <image class="row-icon" src="/assets/icons/me-chart.png" mode="aspectFit" />
+        <view class="row-main">
+          <view class="row-title">数据回看</view>
+          <view class="row-sub">区县、单位与人员培训数据</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+
+      <view wx:if="{{!person.is_admin}}" class="row" bindtap="goCheckin">
+        <image class="row-icon" src="/assets/icons/me-join.png" mode="aspectFit" />
+        <view class="row-main">
+          <view class="row-title">加入培训</view>
+          <view class="row-sub">选择现场场次并完成签到</view>
+        </view>
+        <view class="chev"></view>
+      </view>
     </view>
-  </block>
-  <button class="logout" bindtap="logout">退出登录</button>
+
+    <view class="card panel">
+      <view class="panel-head">
+        <view class="t-sec">学习专栏</view>
+      </view>
+      <view class="ktabs">
+        <view
+          wx:for="{{knowledgeCategories}}"
+          wx:key="code"
+          class="ktab {{activeKnowledge === item.code ? 'on' : ''}}"
+          data-category="{{item.code}}"
+          bindtap="onPickKnowledge"
+        >{{item.name}}</view>
+      </view>
+
+      <view wx:if="{{knowledgeList.length === 0}}" class="panel-empty">暂无内容</view>
+      <view wx:for="{{knowledgeList}}" wx:key="id" class="kitem">
+        <view class="kitem-title">{{item.title}}</view>
+        <view class="kitem-text">{{item.content}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{recentList.length}}" class="card panel">
+      <view class="panel-head">
+        <view class="t-sec">最近参训</view>
+        <view class="panel-more" bindtap="goMyTrainings">全部记录<view class="chev"></view></view>
+      </view>
+      <view wx:for="{{recentList}}" wx:key="session_id" class="rec">
+        <view class="rec-title">{{item.title}}</view>
+        <view class="rec-meta">{{item.start_at}} · {{item.duration_minutes}} 分钟 · {{item.organization_name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot">
+    <view class="foot-link" bindtap="goPrivacy">隐私政策与用户协议<view class="chev"></view></view>
+    <view class="logout" bindtap="logout">退出登录</view>
+  </view>
 </view>

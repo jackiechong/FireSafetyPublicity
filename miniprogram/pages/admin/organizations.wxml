@@ -1,0 +1,59 @@
+<view class="app-page">
+  <view class="hero">
+    <view class="hero-glow"></view>
+    <view class="hero-title">添加单位</view>
+    <view class="hero-sub">单位档案由管理员统一维护，添加后学员即可在实名登记页检索到</view>
+    <view wx:if="{{adminInfo}}" class="hero-tag">{{adminInfo.admin_username}} · {{adminInfo.admin_role === 'detachment' ? '支队管理员' : '大队管理员'}}<text wx:if="{{adminInfo.admin_brigade_name}}"> · {{adminInfo.admin_brigade_name}}</text></view>
+  </view>
+
+  <view class="body">
+    <view class="card form">
+      <view class="form-head">
+        <view class="t-sec">新增单位</view>
+        <view class="form-hint">带 * 为必填</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">所属区县 <text class="req">*</text></view>
+        <picker mode="selector" range="{{districtNames}}" value="{{districtIndex}}" bindchange="onDistrictChange" disabled="{{!districtNames.length}}">
+          <view class="control picker">
+            <text class="{{districtNames[districtIndex] ? '' : 'ph'}}">{{districtNames[districtIndex] || '未分配辖区，请联系支队'}}</text>
+            <view class="chev down"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">单位名称 <text class="req">*</text></view>
+        <input class="control" placeholder-class="ph" placeholder="如：XX 有限公司" maxlength="64" value="{{name}}" bindinput="onName" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">单位类型</view>
+        <picker mode="selector" range="{{orgTypeNames}}" value="{{orgTypeIndex}}" bindchange="onOrgTypeChange" disabled="{{!orgTypeNames.length}}">
+          <view class="control picker">
+            <text>{{orgTypeNames[orgTypeIndex] || '其他部门'}}</text>
+            <view class="chev down"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="btn btn-primary {{submitting ? 'busy' : ''}}" bindtap="onSubmit">{{submitting ? '提交中...' : '添加单位'}}</view>
+    </view>
+
+    <view class="sec-head list-head">
+      <view class="t-sec">本区县已录入单位</view>
+      <view wx:if="{{districtOrgs.length}}" class="list-count">共 {{districtOrgs.length}} 个</view>
+    </view>
+
+    <view wx:if="{{!districtOrgs.length}}" class="card empty-card">{{districtId ? '本区县暂无单位，可在上方添加' : '请先选择所属区县'}}</view>
+
+    <view wx:for="{{districtOrgs}}" wx:key="id" class="card org-cell">
+      <view class="org-cell-main">
+        <view class="org-cell-name">{{item.name}}</view>
+        <view class="org-cell-meta">{{orgTypeLabels[item.org_type] || item.org_type}}{{item.district_name ? ' · ' + item.district_name : ''}}</view>
+      </view>
+      <view wx:if="{{item.id === lastAddedId}}" class="tag tag-green">刚添加</view>
+    </view>
+  </view>
+</view>

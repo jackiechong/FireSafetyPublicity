@@ -1,25 +1,91 @@
-.page {
-  padding: 1rpx 0 32rpx;
+.head {
+  padding: 16rpx 32rpx 20rpx;
 }
-.training-card {
-  margin-top: 24rpx;
-  margin-bottom: 0;
-}
-.training-title {
-  color: #1a237e;
-  font-size: 31rpx;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.training-meta {
-  color: #687385;
-  font-size: 25rpx;
-  line-height: 1.65;
+
+.head-title {
   margin-top: 10rpx;
 }
-.state {
-  color: #8a94a5;
-  font-size: 27rpx;
-  padding: 96rpx 32rpx;
-  text-align: center;
+
+.head-meta {
+  margin-top: 12rpx;
+  color: var(--ink-4);
+  font-size: 21rpx;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding: 16rpx 32rpx 60rpx;
+}
+
+.item {
+  padding: 28rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 36rpx;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.duration {
+  color: var(--brand);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.item-title {
+  margin-top: 16rpx;
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.item-meta {
+  margin-top: 8rpx;
+  color: var(--ink-4);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.item-place {
+  margin-top: 16rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f7f8fa;
+  color: var(--ink-3);
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+.empty-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 36rpx;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.empty-title {
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.empty-sub {
+  color: var(--ink-5);
+  font-size: 22rpx;
+  line-height: 1.6;
 }

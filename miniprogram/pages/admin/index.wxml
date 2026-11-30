@@ -1,85 +1,136 @@
-<view class="page">
-  <view class="card" wx:if="{{adminInfo}}">
-    <view class="admin-line">管理员：{{adminInfo.admin_username}}</view>
-    <view class="admin-sub">{{adminInfo.admin_role === 'detachment' ? '支队（全市）' : '大队'}} · {{adminInfo.admin_brigade_name || '—'}}</view>
-    <button class="stats-entry" bindtap="goStats">数据回看</button>
+<view class="app-page">
+  <view class="hero">
+    <view class="hero-glow"></view>
+    <view class="hero-top">
+      <view class="hero-title">培训管理</view>
+      <view class="hero-link" bindtap="goStats">数据回看<view class="chev light"></view></view>
+    </view>
+
+    <view wx:if="{{adminInfo}}" class="admin">
+      <view class="admin-avatar">{{adminInitial}}</view>
+      <view class="admin-main">
+        <view class="admin-name">{{adminInfo.admin_username}} · {{adminInfo.admin_role === 'detachment' ? '支队管理员' : '大队管理员'}}</view>
+        <view class="admin-org">{{adminInfo.admin_brigade_name || '葫芦岛市'}}</view>
+      </view>
+    </view>
+
+    <view class="kpi">
+      <view class="kpi-item">
+        <view class="kpi-v">{{stats.active}}</view>
+        <view class="kpi-l">进行中</view>
+      </view>
+      <view class="kpi-item">
+        <view class="kpi-v kpi-brand">{{stats.today}}</view>
+        <view class="kpi-l">今日场次</view>
+      </view>
+      <view class="kpi-item">
+        <view class="kpi-v">{{stats.total}}</view>
+        <view class="kpi-l">累计场次</view>
+      </view>
+    </view>
   </view>
 
-  <view class="card">
-    <view class="section-title">新建培训</view>
-    <view class="field">
-      <text class="label">培训标题</text>
-      <input class="input" placeholder="如：电气火灾防范培训" value="{{title}}" bindinput="onTitle" />
-    </view>
-    <view class="field">
-      <text class="label">筛选区县（选填）</text>
-      <picker mode="selector" range="{{districtNames}}" value="{{districtIndex}}" bindchange="onDistrictChange">
-        <view class="picker">{{districtNames[districtIndex] || '请选择'}}</view>
-      </picker>
-    </view>
-    <view class="field org-field">
-      <text class="label">参训单位（选填）</text>
-      <view class="org-input-wrap">
-        <input wx:if="{{!selectedOrganization}}" class="input" placeholder="不指定单位" value="{{organizationKeyword}}" bindinput="onOrganizationKeyword" />
-        <view wx:else class="org-selected-value" bindtap="editOrganization">
-          <text class="selected-org-name">{{selectedOrganization.name}}</text>
-          <text class="clear-org" catchtap="clearOrganization">清除</text>
-        </view>
+  <view class="body">
+    <view class="card form">
+      <view class="form-head">
+        <view class="t-sec">新建培训</view>
+        <view class="form-hint">创建后自动生成签到码</view>
       </view>
-      <view wx:if="{{organizationSuggestions.length}}" class="org-suggestions">
-        <block wx:for="{{organizationSuggestions}}" wx:key="id">
-          <view class="org-suggestion" data-id="{{item.id}}" bindtap="onSelectOrganization">
+
+      <view class="field">
+        <view class="field-label">培训标题</view>
+        <input class="control" placeholder-class="ph" placeholder="如：电气火灾防范培训" value="{{title}}" bindinput="onTitle" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">筛选区县（选填）</view>
+        <picker mode="selector" range="{{districtNames}}" value="{{districtIndex}}" bindchange="onDistrictChange">
+          <view class="control picker">
+            <text>{{districtNames[districtIndex] || '请选择'}}</text>
+            <view class="chev down"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">参训单位（选填）</view>
+        <input wx:if="{{!selectedOrganization}}" class="control" placeholder-class="ph" placeholder="不指定单位" value="{{organizationKeyword}}" bindinput="onOrganizationKeyword" />
+        <view wx:else class="control org-selected" bindtap="editOrganization">
+          <text class="org-selected-name">{{selectedOrganization.name}}</text>
+          <text class="org-clear" catchtap="clearOrganization">重选</text>
+        </view>
+        <view wx:if="{{organizationSuggestions.length}}" class="org-suggestions">
+          <view wx:for="{{organizationSuggestions}}" wx:key="id" class="org-suggestion" data-id="{{item.id}}" bindtap="onSelectOrganization">
             <view class="org-name">{{item.name}}</view>
             <view class="org-meta">{{item.district_name || ''}} · {{orgTypeLabels[item.org_type] || item.org_type}}</view>
           </view>
-        </block>
+        </view>
       </view>
-    </view>
-    <view class="field">
-      <text class="label">培训主题</text>
-      <picker mode="selector" range="{{topicNames}}" value="{{topicIndex}}" bindchange="onTopicChange" disabled="{{!topicNames.length}}">
-        <view class="picker">{{topicNames[topicIndex] || '未分类'}}</view>
-      </picker>
-    </view>
-    <view class="field row">
-      <view class="half">
-        <text class="label">时长（分钟）</text>
-        <input class="input" type="number" value="{{durationMinutes}}" bindinput="onDuration" />
-      </view>
-      <view class="half">
-        <text class="label">地点（选填）</text>
-        <input class="input" placeholder="会议室" value="{{location}}" bindinput="onLocation" />
-      </view>
-    </view>
-    <button class="btn-primary" loading="{{creating}}" bindtap="onCreate">创建培训</button>
-  </view>
 
-  <view class="section-title">我管理的培训</view>
-  <block wx:if="{{trainings.length === 0}}">
-    <view class="empty">暂无培训</view>
-  </block>
-  <block wx:for="{{trainings}}" wx:key="id">
-    <view class="card item" data-id="{{item.id}}" bindtap="onShowQr">
-      <view class="t">{{item.title}}</view>
-      <view class="meta">{{item.start_at}} · {{item.duration_minutes}} 分钟 · {{item.is_active ? '进行中' : '已结束'}}</view>
-      <button wx:if="{{item.is_active}}" size="mini" class="end-btn" data-id="{{item.id}}" catchtap="onEndTraining">
-        提前结束
-      </button>
-      <button size="mini" class="delete-btn" data-id="{{item.id}}" catchtap="onDeleteTraining">
-        删除
-      </button>
+      <view class="field">
+        <view class="field-label">培训主题</view>
+        <picker mode="selector" range="{{topicNames}}" value="{{topicIndex}}" bindchange="onTopicChange" disabled="{{!topicNames.length}}">
+          <view class="control picker">
+            <text>{{topicNames[topicIndex] || '未分类'}}</text>
+            <view class="chev down"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field-row">
+        <view class="field half">
+          <view class="field-label">时长（分钟）</view>
+          <input class="control" type="number" value="{{durationMinutes}}" bindinput="onDuration" />
+        </view>
+        <view class="field half">
+          <view class="field-label">地点（选填）</view>
+          <input class="control" placeholder-class="ph" placeholder="会议室" value="{{location}}" bindinput="onLocation" />
+        </view>
+      </view>
+
+      <view class="btn btn-primary {{creating ? 'busy' : ''}}" bindtap="onCreate">{{creating ? '创建中...' : '创建培训'}}</view>
     </view>
-  </block>
+
+    <view class="sec-head list-head">
+      <view class="t-sec">我管理的培训</view>
+      <view wx:if="{{trainings.length}}" class="list-count">共 {{trainings.length}} 场</view>
+    </view>
+
+    <view wx:if="{{trainings.length === 0}}" class="card empty-card">暂无培训，先在上方创建一场</view>
+
+    <view wx:for="{{trainings}}" wx:key="id" class="card item" data-id="{{item.id}}" bindtap="onShowQr">
+      <view class="item-top">
+        <view class="item-title">{{item.title}}</view>
+        <view class="tag {{item.is_active ? 'tag-green' : 'tag-gray'}}">{{item.is_active ? '进行中' : '已结束'}}</view>
+      </view>
+      <view class="item-meta">{{item.start_at}} · {{item.duration_minutes}} 分钟</view>
+      <view wx:if="{{item.location}}" class="item-meta">{{item.location}}</view>
+      <view wx:if="{{item.attendance_count >= 0}}" class="item-count">已签到 {{item.attendance_count}} 人</view>
+      <view class="item-actions">
+        <view class="act act-main" data-id="{{item.id}}" catchtap="onShowQr">查看签到码</view>
+        <view wx:if="{{item.is_active}}" class="act" data-id="{{item.id}}" catchtap="onEndTraining">提前结束</view>
+        <view class="act act-danger" data-id="{{item.id}}" catchtap="onDeleteTraining">删除</view>
+      </view>
+    </view>
+  </view>
 
   <view wx:if="{{qrInfo}}" class="mask" bindtap="closeQr">
     <view class="qr-panel" catchtap="noop">
-      <view class="qr-title">{{qrInfo.title}}</view>
-      <view class="qr-row">单位：{{qrInfo.organization_name}}</view>
-      <view class="qr-row">大队：{{qrInfo.brigade_name}}</view>
-      <view class="qr-row">已签到：{{qrInfo.attendance_count}} 人</view>
+      <view class="qr-head">
+        <view class="qr-title">签到码</view>
+        <view class="qr-close" bindtap="closeQr">×</view>
+      </view>
+      <view class="qr-session">{{qrInfo.title}}</view>
+      <view class="qr-rows">
+        <view class="qr-row"><text class="qr-k">单位</text><text class="qr-v">{{qrInfo.organization_name || '—'}}</text></view>
+        <view class="qr-row"><text class="qr-k">大队</text><text class="qr-v">{{qrInfo.brigade_name || '—'}}</text></view>
+        <view class="qr-row"><text class="qr-k">已签到</text><text class="qr-v qr-strong">{{qrInfo.attendance_count}} 人</text></view>
+      </view>
       <view class="qr-url">{{qrUrl}}</view>
-      <button size="mini" bindtap="copyQr">复制签到链接</button>
-      <button size="mini" class="close" bindtap="closeQr">关闭</button>
+      <view class="qr-actions">
+        <view class="btn btn-ghost btn-flex" bindtap="closeQr">关闭</view>
+        <view class="btn btn-primary btn-flex" bindtap="copyQr">复制链接</view>
+      </view>
     </view>
   </view>
 </view>

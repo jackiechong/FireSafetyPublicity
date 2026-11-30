@@ -1,21 +1,47 @@
-.page {
-  padding-bottom: 48rpx;
+.head {
+  padding: 16rpx 32rpx 20rpx;
 }
-.title {
-  color: #1a237e;
-  font-size: 34rpx;
-  font-weight: 600;
-  margin-bottom: 24rpx;
+
+.head-title {
+  margin-top: 10rpx;
+  font-size: 40rpx;
 }
-.section-title {
-  color: #333;
-  font-size: 28rpx;
-  font-weight: 600;
+
+.head-meta {
+  margin-top: 12rpx;
+  color: var(--ink-4);
+  font-size: 21rpx;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 8rpx 32rpx 60rpx;
+}
+
+.panel {
+  padding: 32rpx 28rpx;
+}
+
+.panel-title {
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid var(--line);
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.sub-title {
   margin-top: 28rpx;
-  margin-bottom: 10rpx;
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 600;
 }
-.paragraph {
-  color: #555;
-  font-size: 26rpx;
-  line-height: 1.8;
+
+.para {
+  margin-top: 14rpx;
+  color: var(--ink-3);
+  font-size: 24rpx;
+  line-height: 1.9;
 }

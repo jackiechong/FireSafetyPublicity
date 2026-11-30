@@ -1,88 +1,93 @@
 <view class="home">
-  <view class="hero">
+  <view class="hero" style="padding-top:{{statusBarHeight}}px">
     <image wx:if="{{bannerImageUrl}}" class="hero-bg" src="{{bannerImageUrl}}" mode="aspectFill" />
-    <view wx:if="{{!bannerImageUrl}}" class="hero-title">葫消培</view>
-    <view wx:if="{{!bannerImageUrl}}" class="hero-main">关注消防 生命至上</view>
-    <view wx:if="{{!bannerImageUrl}}" class="hero-sub">全民消防 生命至上</view>
-    <view wx:if="{{!bannerImageUrl}}" class="hero-scene">
-      <view class="sea"></view>
-      <view class="city"></view>
-      <view class="mascot">
-        <view class="helmet"></view>
-        <view class="face"></view>
-        <view class="body"></view>
+    <view wx:if="{{bannerImageUrl}}" class="hero-veil"></view>
+    <view wx:if="{{!bannerImageUrl}}" class="hero-glow"></view>
+
+    <view class="nav-row">
+      <view class="brand">
+        <image class="brand-mark" src="/assets/icons/brand-shield.png" mode="aspectFit" />
+        <text class="brand-name">葫芦岛消防</text>
       </view>
     </view>
+
+    <view wx:if="{{!bannerImageUrl}}" class="hero-copy">
+      <view class="hero-kicker">全民消防 · 生命至上</view>
+      <view class="hero-title"><text>安全无小事</text><text>学习在日常</text></view>
+      <view class="hero-sub">培训签到 · 知识学习 · 宣传视频</view>
+    </view>
+    <view wx:else class="hero-copy hero-copy-slim"></view>
   </view>
 
-  <view class="module-card">
-    <view
-      wx:for="{{modules}}"
-      wx:key="key"
-      class="module-item"
-      data-index="{{index}}"
-      bindtap="onPickModule"
-    >
-      <view class="module-icon {{item.color}}">{{item.icon}}</view>
-      <view class="module-title">{{item.title}}</view>
+  <view class="quick">
+    <view wx:for="{{modules}}" wx:key="key" class="quick-item" data-index="{{index}}" bindtap="onPickModule">
+      <view class="quick-tile quick-tile-{{item.color}}">
+        <image class="quick-icon" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+      <text class="quick-label">{{item.title}}</text>
     </view>
   </view>
 
-  <view class="notice-card" bindtap="openNotice">
-    <view class="notice-label">通知公告</view>
-    <view class="notice-main">
-      <view class="notice-title">{{noticeArticle.title}}</view>
-      <view class="notice-text">{{noticeArticle.summary || noticeArticle.content}}</view>
+  <view class="body">
+    <view class="notice" bindtap="openNotice">
+      <view class="notice-tag">通知</view>
+      <view class="notice-main">
+        <view class="notice-title">{{noticeArticle.title}}</view>
+        <view class="notice-text">{{noticeArticle.summary || noticeArticle.content}}</view>
+      </view>
+      <view class="chev"></view>
     </view>
-    <view class="notice-side">
-      <view class="notice-date">{{noticeArticle.date_text || '最新'}}</view>
-      <view class="notice-arrow">›</view>
+
+    <view id="activities" class="sec-head activity-head">
+      <view class="sec-head-main">
+        <view class="t-sec">热门活动</view>
+        <view class="t-meta">消防宣传与学习动态</view>
+      </view>
+      <view class="sec-more" bindtap="openActivities">全部<view class="chev"></view></view>
     </view>
-  </view>
 
-  <view class="official-account-entry" bindtap="openOfficialAccount">
-    <view class="official-account-title">关注消防公众号</view>
-    <view class="official-account-text">获取更多消防宣传资讯</view>
-    <view class="official-account-arrow">›</view>
-  </view>
+    <view class="activity-row">
+      <view wx:for="{{activityArticles}}" wx:key="id" class="activity-card {{index === 0 ? 'warm' : 'cool'}}" bindtap="openActivities">
+        <image wx:if="{{item.image_url}}" class="activity-bg" src="{{item.image_url}}" mode="aspectFill" />
+        <view class="activity-shade"></view>
+        <view class="activity-content">
+          <view class="activity-tag">热门活动</view>
+          <view class="activity-bottom">
+            <view class="activity-title">{{item.title}}</view>
+            <view class="activity-sub">{{item.summary}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
 
-  <view id="activities" class="section-head">
-    <text>热门活动</text>
-    <text class="more" bindtap="openActivities">更多 ></text>
-  </view>
-  <view class="activity-row">
-    <view wx:for="{{activityArticles}}" wx:key="id" class="activity-card {{index === 0 ? 'warm' : 'cool'}}" bindtap="openActivities">
-      <image wx:if="{{item.image_url}}" class="activity-bg" src="{{item.image_url}}" mode="aspectFill" />
-      <view class="activity-title">{{item.title}}</view>
-      <view class="activity-sub">{{item.summary}}</view>
-      <view class="activity-link">查看详情</view>
+    <view class="tip-card">
+      <view class="tip-label">每日一学</view>
+      <view class="tip-text">电动车禁止入户充电，请勿在楼梯间停放或飞线充电。</view>
     </view>
   </view>
 
   <view class="bottom-space"></view>
 
-  <view class="bottom-nav">
-    <view class="nav-item active">
-      <view class="nav-icon">🏠</view>
-      <view class="nav-label">首页</view>
+  <view class="tabbar">
+    <view class="tab active">
+      <image class="tab-icon" src="/assets/icons/nav-home-on.png" mode="aspectFit" />
+      <text class="tab-label">首页</text>
     </view>
-    <view class="nav-item" bindtap="goKnowledge">
-      <view class="nav-icon">📖</view>
-      <view class="nav-label">知识</view>
+    <view class="tab" bindtap="goKnowledge">
+      <image class="tab-icon" src="/assets/icons/nav-book-off.png" mode="aspectFit" />
+      <text class="tab-label">知识</text>
     </view>
-    <view class="nav-item join-nav {{loadingAction === 'join' ? 'loading' : ''}}" bindtap="goJoin">
-      <view class="join-icon">
-        <text>➕</text>
-      </view>
-      <view class="nav-label">{{loadingAction === 'join' ? '加载中' : '加入培训'}}</view>
+    <view class="tab tab-join {{loadingAction === 'join' ? 'loading' : ''}}" bindtap="goJoin">
+      <view class="join-btn"><view class="join-plus"></view></view>
+      <text class="tab-label">{{loadingAction === 'join' ? '加载中' : '签到'}}</text>
     </view>
-    <view class="nav-item" bindtap="openActivities">
-      <view class="nav-icon">📅</view>
-      <view class="nav-label">活动</view>
+    <view class="tab" bindtap="openActivities">
+      <image class="tab-icon" src="/assets/icons/nav-cal-off.png" mode="aspectFit" />
+      <text class="tab-label">活动</text>
     </view>
-    <view class="nav-item" bindtap="goMe">
-      <view class="nav-icon">👤</view>
-      <view class="nav-label">我的</view>
+    <view class="tab" bindtap="goMe">
+      <image class="tab-icon" src="/assets/icons/nav-user-off.png" mode="aspectFit" />
+      <text class="tab-label">我的</text>
     </view>
   </view>
 </view>
