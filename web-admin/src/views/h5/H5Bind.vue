@@ -25,25 +25,11 @@
             <option v-for="o in orgs" :key="o.id" :value="String(o.id)">
               {{ o.name }}（{{ orgTypeName(o.org_type) }}）
             </option>
-            <option value="__OTHER__">其他单位（手动添加）</option>
           </select>
         </div>
         <div v-if="!districtId" class="hint">先选择区县，再选择单位</div>
-      </div>
-
-      <div v-if="orgChoice === '__OTHER__'" class="bind-sub">
-        <div class="field">
-          <label for="b-neworg">新单位名称<span class="req">*</span></label>
-          <input id="b-neworg" v-model.trim="customOrgName" class="input" placeholder="如：XX 公司" maxlength="64" />
-        </div>
-        <div class="field" style="margin-bottom: 0">
-          <label for="b-newtype">单位类型</label>
-          <div class="select">
-            <select id="b-newtype" v-model="customOrgType">
-              <option v-for="t in orgTypes" :key="t.code" :value="t.code">{{ t.name }}</option>
-            </select>
-          </div>
-        </div>
+        <div v-else-if="orgs.length === 0" class="hint">该区县暂无可选单位，请联系管理员添加</div>
+        <div v-else class="hint">单位由管理员统一维护，列表中没有请联系管理员添加</div>
       </div>
 
       <div class="field">
@@ -106,9 +92,7 @@ const districts = ref([]);
 const orgs = ref([]);
 
 const districtId = ref(0);
-const orgChoice = ref(""); // 单位 id 字符串 or "__OTHER__"
-const customOrgName = ref("");
-const customOrgType = ref("other_department");
+const orgChoice = ref(""); // 单位 id 字符串
 const orgTypes = ref([]);
 const jobTitles = ref([]);
 
@@ -140,7 +124,6 @@ async function loadDictionaries() {
   ]);
   orgTypes.value = typesRes.data || [];
   jobTitles.value = jobsRes.data || [];
-  customOrgType.value = orgTypes.value[0]?.code || "other_department";
 }
 
 async function loadOrgs() {
@@ -156,7 +139,6 @@ async function loadOrgs() {
 
 function onDistrictChange() {
   orgChoice.value = "";
-  customOrgName.value = "";
   loadOrgs();
 }
 
@@ -194,25 +176,14 @@ async function submit() {
     errorMsg.value = "请填写姓名与 11 位手机号";
     return;
   }
-  if (orgChoice.value === "__OTHER__" && !customOrgName.value) {
-    errorMsg.value = "请输入新单位名称";
-    return;
-  }
   if (!jobTitle.value) {
     errorMsg.value = "请选择职务 / 岗位";
     return;
   }
   loading.value = true;
   try {
-    let organization_id = Number(orgChoice.value);
-    if (orgChoice.value === "__OTHER__") {
-      const { data: created } = await mpHttp.post("/api/mp/organizations", {
-        district_id: districtId.value,
-        name: customOrgName.value,
-        org_type: customOrgType.value,
-      });
-      organization_id = created.id;
-    }
+    // 单位档案只能由管理员新增，学员端仅选择已有单位。
+    const organization_id = Number(orgChoice.value);
     await mpHttp.post("/api/mp/profile", {
       name: name.value,
       phone: phone.value,
@@ -274,13 +245,6 @@ onMounted(init);
 .bind-form .select select {
   height: 44px;
   font-size: var(--fs-14);
-}
-.bind-sub {
-  margin-bottom: 14px;
-  padding: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
 }
 .bind-error {
   margin-top: 4px;
