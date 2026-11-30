@@ -290,6 +290,7 @@
                     autocomplete="new-password"
                     placeholder="至少 6 位"
                   />
+                  <div class="hint">默认 {{ defaultPassword }}，可自行修改；请登录后立即修改。</div>
                 </div>
               </div>
             </div>
@@ -419,7 +420,9 @@
                     autocomplete="new-password"
                     placeholder="至少 6 位"
                   />
-                  <div class="hint">保存后旧密码立即失效，请把新密码告知该管理员。</div>
+                  <div class="hint">
+                    已填入系统默认密码 {{ defaultPassword }}，保存后旧密码立即失效；请把新密码告知该管理员，并提醒登录后自行修改。
+                  </div>
                 </div>
               </div>
             </div>
@@ -552,6 +555,7 @@ import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import http from "../api/http";
 import AppIcon from "../components/AppIcon.vue";
+import { DEFAULT_ADMIN_PASSWORD } from "../utils/password";
 
 const router = useRouter();
 const loading = ref(false);
@@ -578,6 +582,7 @@ const editForm = reactive({
 const pwdVisible = ref(false);
 const pwdUserId = ref(null);
 const pwdForm = reactive({ new_password: "" });
+const defaultPassword = DEFAULT_ADMIN_PASSWORD;
 
 const bindCodeVisible = ref(false);
 const bindCodeUser = ref(null);
@@ -718,7 +723,7 @@ async function load() {
 function openCreate() {
   Object.assign(createForm, {
     username: "",
-    password: "",
+    password: DEFAULT_ADMIN_PASSWORD,
     role: "brigade",
     brigade_id: allBrigades.value[0]?.id ?? null,
   });
@@ -746,7 +751,7 @@ async function submitCreate() {
     createVisible.value = false;
     await load();
   } catch (e) {
-    console.error(e);
+    ElMessage.error(e?.response?.data?.detail || "创建失败，请稍后重试");
   } finally {
     saving.value = false;
   }
@@ -776,7 +781,7 @@ async function submitEdit() {
     editVisible.value = false;
     await load();
   } catch (e) {
-    console.error(e);
+    ElMessage.error(e?.response?.data?.detail || "保存失败，请稍后重试");
   } finally {
     saving.value = false;
   }
@@ -800,7 +805,7 @@ async function removeAccount(row) {
 
 function openPwd(row) {
   pwdUserId.value = row.id;
-  pwdForm.new_password = "";
+  pwdForm.new_password = DEFAULT_ADMIN_PASSWORD;
   pwdVisible.value = true;
 }
 
@@ -809,15 +814,21 @@ async function submitPwd() {
     ElMessage.warning("新密码至少6位");
     return;
   }
+  const username = pwdTarget.value?.username || "该账号";
+  const password = pwdForm.new_password;
   saving.value = true;
   try {
     await http.post(`/api/admin/accounts/${pwdUserId.value}/password`, {
-      new_password: pwdForm.new_password,
+      new_password: password,
     });
-    ElMessage.success("密码已更新");
     pwdVisible.value = false;
+    ElMessageBox.alert(
+      `账号 ${username} 的新密码：${password}\n请复制后线下告知该管理员，并提醒登录后自行修改。`,
+      "密码已重置",
+      { confirmButtonText: "我已记录", customStyle: { whiteSpace: "pre-line" } }
+    );
   } catch (e) {
-    console.error(e);
+    ElMessage.error(e?.response?.data?.detail || "重置失败，请稍后重试");
   } finally {
     saving.value = false;
   }
@@ -830,7 +841,7 @@ async function genBindCode(row) {
     bindCodeData.value = data;
     bindCodeVisible.value = true;
   } catch (e) {
-    console.error(e);
+    ElMessage.error(e?.response?.data?.detail || "生成绑定码失败，请稍后重试");
   }
 }
 

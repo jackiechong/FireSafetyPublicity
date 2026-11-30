@@ -307,24 +307,22 @@ def _ensure_other_organizations(db: Session) -> None:
 
 
 def _ensure_root_admin(db: Session) -> None:
-    """确保最高权限管理员账号存在：admin / admin。"""
-    user = db.query(AdminUser).filter(AdminUser.username == "admin").first()
-    if not user:
-        db.add(
-            AdminUser(
-                username="admin",
-                password_hash=hash_password("admin"),
-                role=AdminRole.detachment,
-                brigade_id=None,
-                is_active=True,
-            )
-        )
-        db.commit()
+    """确保最高权限管理员账号存在：初始 admin / admin，仅首次创建。
+
+    不能每次启动都覆盖密码——否则管理员改过的密码会在重启后被改回 admin，
+    既让人以为"改密码没用"，也等于留了一个公开的默认口令。
+    """
+    if db.query(AdminUser).filter(AdminUser.username == "admin").first():
         return
-    user.password_hash = hash_password("admin")
-    user.role = AdminRole.detachment
-    user.brigade_id = None
-    user.is_active = True
+    db.add(
+        AdminUser(
+            username="admin",
+            password_hash=hash_password("admin"),
+            role=AdminRole.detachment,
+            brigade_id=None,
+            is_active=True,
+        )
+    )
     db.commit()
 
 

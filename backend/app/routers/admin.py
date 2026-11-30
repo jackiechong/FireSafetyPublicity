@@ -36,6 +36,7 @@ from app.schemas import (
     AdminAccountOut,
     AdminAccountUpdate,
     AdminLogin,
+    AdminPasswordChange,
     AdminPasswordReset,
     AdminPersonManageIn,
     AdminPersonOut,
@@ -363,6 +364,21 @@ def admin_login(body: AdminLogin, db: Session = Depends(get_db)):
 @router.get("/me", response_model=AdminUserOut)
 def admin_me(admin: Annotated[AdminUser, Depends(get_current_admin)]):
     return admin
+
+
+@router.post("/me/password", status_code=204)
+def change_my_password(
+    body: AdminPasswordChange,
+    admin: Annotated[AdminUser, Depends(get_current_admin)],
+    db: Session = Depends(get_db),
+):
+    """当前登录管理员修改自己的密码：先校验原密码，再落库新密码。"""
+    if not verify_password(body.old_password, admin.password_hash):
+        raise HTTPException(400, "当前密码不正确")
+    if body.new_password == body.old_password:
+        raise HTTPException(400, "新密码不能与当前密码相同")
+    admin.password_hash = hash_password(body.new_password)
+    db.commit()
 
 
 @router.get("/brigades", response_model=List[BrigadeOut])

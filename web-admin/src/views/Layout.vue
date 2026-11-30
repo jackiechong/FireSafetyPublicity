@@ -67,6 +67,7 @@
           </button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="password">修改密码</el-dropdown-item>
               <el-dropdown-item command="mobile">学员端预览（手机看板）</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
@@ -113,6 +114,46 @@
       <div class="cmdk__foot"><span>↑↓ 选择</span><span>↵ 进入</span><span>ESC 关闭</span></div>
     </div>
 
+    <!-- 修改密码：任何登录账号都可以改自己的密码 -->
+    <el-dialog v-model="pwdOpen" title="修改密码" width="420px" :close-on-click-modal="false" append-to-body>
+      <el-form label-position="top" @submit.prevent>
+        <el-form-item label="当前密码">
+          <el-input
+            v-model="pwdForm.old_password"
+            type="password"
+            show-password
+            autocomplete="current-password"
+            placeholder="请输入当前登录密码"
+          />
+        </el-form-item>
+        <el-form-item label="新密码">
+          <el-input
+            v-model="pwdForm.new_password"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            placeholder="至少 6 位"
+          />
+        </el-form-item>
+        <el-form-item label="确认新密码">
+          <el-input
+            v-model="pwdForm.confirm"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            placeholder="再次输入新密码"
+          />
+        </el-form-item>
+        <div class="hint" style="margin: 0">修改后请使用新密码登录，当前登录状态不受影响。</div>
+      </el-form>
+      <template #footer>
+        <button class="btn btn--ghost" type="button" @click="pwdOpen = false">取消</button>
+        <button class="btn btn--primary" type="button" :disabled="pwdSaving" @click="submitPassword">
+          {{ pwdSaving ? "保存中…" : "保存新密码" }}
+        </button>
+      </template>
+    </el-dialog>
+
     <!-- 收起态标签气泡：.nav 有 overflow:hidden，只能用独立 fixed 图层 -->
     <div
       v-if="rail && tip.visible"
@@ -128,6 +169,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
 import http from "../api/http";
 import AppIcon from "../components/AppIcon.vue";
 import { clearToken } from "../utils/auth";
@@ -179,6 +221,46 @@ const paletteQuery = ref("");
 const paletteIndex = ref(0);
 const paletteInput = ref(null);
 
+// —— 修改密码 ——
+const pwdOpen = ref(false);
+const pwdSaving = ref(false);
+const pwdForm = reactive({ old_password: "", new_password: "", confirm: "" });
+
+function openPassword() {
+  pwdForm.old_password = "";
+  pwdForm.new_password = "";
+  pwdForm.confirm = "";
+  pwdOpen.value = true;
+}
+
+async function submitPassword() {
+  if (!pwdForm.old_password) {
+    ElMessage.warning("请输入当前密码");
+    return;
+  }
+  if (String(pwdForm.new_password || "").length < 6) {
+    ElMessage.warning("新密码至少 6 位");
+    return;
+  }
+  if (pwdForm.new_password !== pwdForm.confirm) {
+    ElMessage.warning("两次输入的新密码不一致");
+    return;
+  }
+  pwdSaving.value = true;
+  try {
+    await http.post("/api/admin/me/password", {
+      old_password: pwdForm.old_password,
+      new_password: pwdForm.new_password,
+    });
+    ElMessage.success("密码已修改，请在下次登录时使用新密码");
+    pwdOpen.value = false;
+  } catch (e) {
+    ElMessage.error(e?.response?.data?.detail || "修改失败，请稍后重试");
+  } finally {
+    pwdSaving.value = false;
+  }
+}
+
 const allItems = computed(() =>
   groups.value.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })))
 );
@@ -202,6 +284,10 @@ function onUserCommand(cmd) {
   if (cmd === "logout") {
     clearToken();
     router.push("/login");
+    return;
+  }
+  if (cmd === "password") {
+    openPassword();
     return;
   }
   if (cmd === "mobile") {

@@ -82,6 +82,13 @@ class AdminPasswordReset(BaseModel):
     new_password: str = Field(..., min_length=6, max_length=128)
 
 
+class AdminPasswordChange(BaseModel):
+    """已登录管理员自助修改密码：需提供当前密码。"""
+
+    old_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
 class DictionaryOptionOut(BaseModel):
     id: int
     name: str
