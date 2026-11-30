@@ -29,27 +29,27 @@
     <div class="grid grid--kpi" style="margin-bottom: 20px">
       <article class="kpi kpi--accent">
         <div class="kpi__label"><AppIcon name="clock" :size="13" />{{ periodMode === "year" ? "年度" : "月度" }}培训时长</div>
-        <div class="kpi__value num">{{ hours }}<small>小时</small></div>
+        <div class="kpi__value num"><AnimatedNumber :value="hoursValue" :decimals="1" /><small>小时</small></div>
         <div class="kpi__foot">
-          <span>{{ totalSessions }} 场培训 · 场均 {{ avgHours }} 小时</span>
+          <span><AnimatedNumber :value="totalSessions" /> 场培训 · 场均 {{ avgHours }} 小时</span>
         </div>
       </article>
 
       <article class="kpi">
         <div class="kpi__label"><AppIcon name="calendar" :size="13" />培训场次</div>
-        <div class="kpi__value num">{{ totalSessions }}<small>场</small></div>
+        <div class="kpi__value num"><AnimatedNumber :value="totalSessions" /><small>场</small></div>
         <div class="kpi__foot"><span>进行中 {{ activeSessions }} 场</span></div>
       </article>
 
       <article class="kpi">
         <div class="kpi__label"><AppIcon name="users" :size="13" />参训人次</div>
-        <div class="kpi__value num">{{ nf(attendanceTotal) }}<small>人次</small></div>
+        <div class="kpi__value num"><AnimatedNumber :value="attendanceTotal" group /><small>人次</small></div>
         <div class="kpi__foot"><span>实名签到累计</span></div>
       </article>
 
       <article class="kpi">
         <div class="kpi__label"><AppIcon name="building" :size="13" />覆盖单位</div>
-        <div class="kpi__value num">{{ nf(orgTotal) }}<small>家</small></div>
+        <div class="kpi__value num"><AnimatedNumber :value="orgTotal" group /><small>家</small></div>
         <div class="kpi__foot"><span>已登记人员 {{ nf(personTotal) }} 人</span></div>
       </article>
     </div>
@@ -228,6 +228,7 @@ import { computed, onMounted, ref } from "vue";
 import http from "../api/http";
 import AppIcon from "../components/AppIcon.vue";
 import ColumnChart from "../components/ColumnChart.vue";
+import AnimatedNumber from "../components/AnimatedNumber.vue";
 
 const periodMode = ref("year");
 const periodValue = ref(String(new Date().getFullYear()));
@@ -255,7 +256,7 @@ const totalSessions = computed(() => brigadeStats.value.reduce((s, x) => s + Num
 const attendanceTotal = computed(() => periodTrainings.value.reduce((s, x) => s + Number(x.person_count || 0), 0));
 const personTotal = computed(() => persons.value.length);
 const orgTotal = computed(() => orgs.value.length);
-const hours = computed(() => (totalMinutes.value / 60).toFixed(1));
+const hoursValue = computed(() => totalMinutes.value / 60);
 const avgHours = computed(() => (totalSessions.value ? (totalMinutes.value / 60 / totalSessions.value).toFixed(2) : "0.00"));
 
 const activeSessions = computed(() => yearTrainings.value.filter((x) => x.is_active !== false).length);
